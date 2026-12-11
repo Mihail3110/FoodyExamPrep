@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+
+env:
+  DOTNET_VERSION: 8.0.x
+  SOLUTION_FILE: Foody.sln
+  BUILD_CONFIGURATION: Release
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the repo
+        uses: actions/checkout@v4
+
+      - name: Install .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore packages
+        run: dotnet restore $SOLUTION_FILE
+
+      - name: Build the solution
+        run: dotnet build $SOLUTION_FILE --configuration $BUILD_CONFIGURATION --no-restore
+
+      - name: Run all tests
+        run: dotnet test $SOLUTION_FILE --configuration $BUILD_CONFIGURATION --no-build --verbosity normal
